@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>聊天网站</title>
+<style>
+body { font-family: Arial; background:#f0f0f0; }
+.container { max-width:500px; margin:50px auto; background:white; padding:20px; border-radius:10px; }
+input, button { width:100%; padding:10px; margin:10px 0; }
+#chat { display:none; }
+#messages { height:200px; overflow-y:auto; border:1px solid #ccc; padding:10px; }
+.msg { margin:5px 0; }
+</style>
+</head>
+
+<body>
+
+<div class="container" id="login">
+<h2>登录</h2>
+<input id="username" placeholder="输入用户名">
+<button onclick="login()">登录</button>
+</div>
+
+<div class="container" id="chat">
+<h2>聊天室</h2>
+<div id="messages"></div>
+<input id="msgInput" placeholder="输入消息">
+<button onclick="sendMsg()">发送</button>
+<button onclick="logout()">退出</button>
+</div>
+
+<script>
+let user = localStorage.getItem("user");
+
+if(user){
+  showChat();
+}
+
+function login(){
+  const name = document.getElementById("username").value;
+  if(!name) return alert("请输入用户名");
+  localStorage.setItem("user", name);
+  user = name;
+  showChat();
+}
+
+function showChat(){
+  document.getElementById("login").style.display="none";
+  document.getElementById("chat").style.display="block";
+  loadMsgs();
+}
+
+function sendMsg(){
+  const input = document.getElementById("msgInput");
+  const text = input.value;
+  if(!text) return;
+
+  let msgs = JSON.parse(localStorage.getItem("msgs")||"[]");
+  msgs.push(user + ": " + text);
+  localStorage.setItem("msgs", JSON.stringify(msgs));
+
+  input.value="";
+  loadMsgs();
+}
+
+function loadMsgs(){
+  const box = document.getElementById("messages");
+  let msgs = JSON.parse(localStorage.getItem("msgs")||"[]");
+  box.innerHTML = msgs.map(m => "<div class='msg'>"+m+"</div>").join("");
+}
+
+function logout(){
+  localStorage.removeItem("user");
+  location.reload();
+}
+</script>
+
+</body>
+</html>
